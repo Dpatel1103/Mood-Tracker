@@ -63,7 +63,7 @@
       <label style="margin-top:10px;display:block">Journal</label>
       <textarea id="note" placeholder="Write your thoughts..."></textarea>
       <button onclick="saveEntry()">Save Entry</button>
-      <button onclick="saveEntry()">Save Entry</button>
+      
      <button onclick="resetData()" style="background:#ef4444;color:white;">
   Reset All Data
 </button>
@@ -100,6 +100,13 @@
     document.querySelectorAll('input, textarea').forEach(i=>i.value='');
     render();
   }
+ function resetData() {
+  if (confirm("Are you sure you want to reset all mood entries?")) {
+    localStorage.removeItem('moods'); // clear saved data
+    entries = [];                     // clear array
+    render();                         // update UI
+  }
+}
 
   function render(){
     const history = document.getElementById('history');
