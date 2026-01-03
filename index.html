@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mood Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#1e293b;
+      --accent:#38bdf8;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif}
+    body{background:var(--bg);color:var(--text);min-height:100vh;padding:20px}
+    h1{font-size:1.8rem;text-align:center;margin-bottom:20px}
+    .container{max-width:1000px;margin:auto;display:grid;grid-template-columns:1fr;gap:20px}
+    .card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    label{font-size:.85rem;color:var(--muted)}
+    select,textarea,button,input{width:100%;padding:10px;border-radius:10px;border:none;margin-top:6px;background:#0f172a;color:var(--text)}
+    textarea{resize:none;height:80px}
+    button{background:var(--accent);color:#000;font-weight:600;cursor:pointer;margin-top:12px}
+    button:hover{opacity:.9}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+    .mood{font-size:1.8rem}
+    .entry{border-bottom:1px solid #334155;padding:10px 0}
+    canvas{max-height:300px}
+  </style>
+</head>
+<body>
+  <h1>🌿 Mood Tracker</h1>
+
+  <div class="container">
+
+    <!-- Log Mood -->
+    <div class="card">
+      <h3>Log Your Day</h3>
+      <div class="grid">
+        <div>
+          <label>Mood</label>
+          <select id="mood">
+            <option value="1">😞 Very Low</option>
+            <option value="2">😐 Low</option>
+            <option value="3">🙂 Okay</option>
+            <option value="4">😊 Good</option>
+            <option value="5">😄 Great</option>
+          </select>
+        </div>
+        <div>
+          <label>Activity</label>
+          <input id="activity" placeholder="Study, Work, Exercise..." />
+        </div>
+        <div>
+          <label>Symptoms</label>
+          <input id="symptoms" placeholder="Stress, Headache, Calm..." />
+        </div>
+      </div>
+      <label style="margin-top:10px;display:block">Journal</label>
+      <textarea id="note" placeholder="Write your thoughts..."></textarea>
+      <button onclick="saveEntry()">Save Entry</button>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+      <h3>Mood Overview</h3>
+      <canvas id="moodChart"></canvas>
+    </div>
+
+    <!-- History -->
+    <div class="card">
+      <h3>Journal History</h3>
+      <div id="history"></div>
+    </div>
+
+  </div>
+
+<script>
+  let entries = JSON.parse(localStorage.getItem('moods')) || [];
+
+  function saveEntry(){
+    const entry = {
+      mood: document.getElementById('mood').value,
+      activity: document.getElementById('activity').value,
+      symptoms: document.getElementById('symptoms').value,
+      note: document.getElementById('note').value,
+      date: new Date().toLocaleDateString()
+    };
+    entries.push(entry);
+    localStorage.setItem('moods', JSON.stringify(entries));
+    document.querySelectorAll('input, textarea').forEach(i=>i.value='');
+    render();
+  }
+
+  function render(){
+    const history = document.getElementById('history');
+    history.innerHTML = '';
+    entries.slice().reverse().forEach(e=>{
+      history.innerHTML += `
+        <div class="entry">
+          <strong>${e.date}</strong> | Mood: ${'⭐'.repeat(e.mood)}<br>
+          <small>${e.activity} • ${e.symptoms}</small>
+          <p>${e.note}</p>
+        </div>`;
+    });
+    updateChart();
+  }
+
+  let chart;
+  function updateChart(){
+    const ctx = document.getElementById('moodChart');
+    const data = entries.map(e=>e.mood);
+    if(chart) chart.destroy();
+    chart = new Chart(ctx,{
+      type:'line',
+      data:{labels:data.map((_,i)=>i+1),datasets:[{data,fill:false,tension:.4}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{min:1,max:5}}}
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
